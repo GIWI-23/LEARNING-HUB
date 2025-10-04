@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Learning App</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 24px; color: #222; }
+    .container { max-width: 900px; margin: auto; }
+    h1 { color: #2c3e50; margin-bottom: 8px; }
+    .subtitle { color: #666; margin-top: 0; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+    button { padding: 10px 14px; border: 1px solid #ccc; background: #f8f8f8; cursor: pointer; border-radius: 6px; }
+    button:hover { background: #eee; }
+    #quiz, #result { display: none; }
+    .question { font-size: 1.1rem; margin: 16px 0; }
+    input[type="text"] { padding: 8px; width: 100%; max-width: 480px; }
+    .controls { margin: 12px 0; display: flex; gap: 8px; flex-wrap: wrap; }
+    .status { display: flex; justify-content: space-between; margin-top: 8px; font-weight: bold; }
+    .feedback { margin-top: 8px; font-weight: bold; }
+    .review-item { margin: 8px 0; padding: 8px; background: #fafafa; border: 1px solid #eee; border-radius: 6px; }
+    .tag { display: inline-block; padding: 2px 6px; font-size: 0.8rem; background: #eef; border: 1px solid #dde; border-radius: 4px; margin-left: 6px; }
+    .header { display: flex; justify-content: space-between; align-items: center; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="menu">
+      <div class="header">
+        <div>
+          <h1>Learning App</h1>
+          <p class="subtitle">Choose a subject to start learning. Track your score, get hints, and review incorrect answers.</p>
+        </div>
+      </div>
+      <div id="subjects" class="grid"></div>
+    </div>
+
+    <div id="quiz">
+      <div class="header">
+        <h2 id="subjectTitle"></h2>
+        <div id="progress" class="tag"></div>
+      </div>
+      <div class="question" id="question"></div>
+      <input type="text" id="answer" placeholder="Type your answer" />
+      <div class="controls">
+        <button id="submitBtn">Submit</button>
+        <button id="nextBtn">Next</button>
+        <button id="hintBtn">Hint</button>
+        <button id="backBtn">Back to subjects</button>
+      </div>
+      <div id="feedback" class="feedback"></div>
+      <div class="status">
+        <div id="score">Score: 0/0</div>
+        <div id="count"></div>
+      </div>
+    </div>
+
+    <div id="result">
+      <h2 id="resultTitle">Quiz Results</h2>
+      <p id="finalScore"></p>
+      <div id="review"></div>
+      <div class="controls">
+        <button id="restartBtn">Restart subject</button>
+        <button id="backMenuBtn">Back to subjects</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const quizData = {
+      "Math": [
+        {question: "What is 12 ÷ 4?", answer: "3", hint: "Division"},
+        {question: "What is 7 × 6?", answer: "42", hint: "Multiplication"},
+        {question: "Solve: 9 + 8", answer: "17", hint: "Addition"},
+      ],
+      "Science": [
+        {question: "Which gas do humans need to breathe?", answer: "Oxygen", hint: "O2"},
+        {question: "Red Planet is known as?", answer: "Mars", hint: "Fourth planet"},
+        {question: "H2O is commonly called?", answer: "Water", hint: "Essential for life"},
+      ],
+      "History": [
+        {question: "First President of the USA?", answer: "George Washington", hint: "Founding Father"},
+        {question: "WWII ended in what year?", answer: "1945", hint: "Mid-1940s"},
+        {question: "Who led India’s non-violent movement?", answer: "Gandhi", hint: "Mahatma"},
+      ],
+      "Geography": [
+        {question: "Largest continent?", answer: "Asia", hint: "Largest by area"},
+        {question: "Deepest ocean?", answer: "Pacific", hint: "Mariana Trench"},
+        {question: "Capital of Japan?", answer: "Tokyo", hint: "Largest city"},
+      ],
+      "English": [
+        {question: "Opposite of 'hot'?", answer: "Cold", hint: "Temperature"},
+        {question: "Synonym for 'happy'?", answer: "Joyful", hint: "Emotion"},
+        {question: "Plural of 'child'?", answer: "Children", hint: "Irregular plural"},
+      ],
+      "Computer Science": [
+        {question: "CPU stands for?", answer: "Central Processing Unit", hint: "Computer brain"},
+        {question: "Web styling language?", answer: "CSS", hint: "Cascading Style Sheets"},
+        {question: "HTML is for?", answer: "Structure", hint: "Markup"},
+      ],
+      "Art": [
+        {question: "Painter of Mona Lisa?", answer: "Leonardo da Vinci", hint: "Renaissance"},
+        {question: "Primary colors?", answer: "Red, Blue, Yellow", hint: "RYB model"},
+        {question: "Van Gogh painted 'Starry Night'?", answer: "Yes", hint: "Dutch painter"},
+      ],
+      "Music": [
+        {question: "Notes in major scale?", answer: "7", hint: "Do to Ti"},
+        {question: "Composer of Fur Elise?", answer: "Beethoven", hint: "Ludwig"},
+        {question: "Instrument with keys and strings?", answer: "Piano", hint: "Hammer action"},
+      ],
+      "Biology": [
+        {question: "Powerhouse of the cell?", answer: "Mitochondria", hint: "ATP production"},
+        {question: "Green pigment in plants?", answer: "Chlorophyll", hint: "Photosynthesis"},
+        {question: "Genetic material?", answer: "DNA", hint: "Double helix"},
+      ],
+      "Chemistry": [
+        {question: "H2O is?", answer: "Water", hint: "Liquid"},
+        {question: "Symbol for gold?", answer: "Au", hint: "Latin Aurum"},
+        {question: "NaCl is commonly?", answer: "Salt", hint: "Table salt"},
+      ],
+      "Physics": [
+        {question: "Laws of motion by?", answer: "Newton", hint: "Sir Isaac"},
+        {question: "Speed of light (m/s)?", answer: "299792458", hint: "c"},
+        {question: "Unit of force?", answer: "Newton", hint: "N"},
+      ],
+      "Economics": [
+        {question: "Study of money/trade?", answer: "Economics", hint: "Social science"},
+        {question: "GDP stands for?", answer: "Gross Domestic Product", hint: "Output"},
+        {question: "Demand increases when price?", answer: "Falls", hint: "Law of demand"},
+      ],
+      "Civics": [
+        {question: "Supreme law (USA)?", answer: "Constitution", hint: "Foundational document"},
+        {question: "Branches of government?", answer: "3", hint: "Exec, Leg, Jud"},
+        {question: "Right to vote is a?", answer: "Civil right", hint: "Franchise"},
+      ],
+      "Sports": [
+        {question: "Players in soccer team?", answer: "11", hint: "On the field"},
+        {question: "Country that invented basketball?", answer: "USA", hint: "Naismith"},
+        {question: "Olympics held every?", answer: "4 years", hint: "Quadrennial"},
+      ],
+      "General Knowledge": [
+        {question: "Tallest mountain?", answer: "Everest", hint: "Himalayas"},
+        {question: "Fastest land animal?", answer: "Cheetah", hint: "Sprint"},
+        {question: "Largest mammal?", answer: "Blue whale", hint: "Ocean"},
+      ],
+      "Literature": [
+        {question: "Author of '1984'?", answer: "George Orwell", hint: "Dystopia"},
+        {question: "Shakespeare wrote 'Hamlet'?", answer: "Yes", hint: "Tragedy"},
+        {question: "Greek epic by Homer?", answer: "The Odyssey", hint: "Journey"},
+      ],
+    };
+
+    let subject = null;
+    let index = 0;
+    let score = 0;
+    let incorrect = [];
+
+    const menu = document.getElementById("menu");
+    const subjectsEl = document.getElementById("subjects");
+    const quiz = document.getElementById("quiz");
+    const result = document.getElementById("result");
+
+    const subjectTitle = document.getElementById("subjectTitle");
+    const questionEl = document.getElementById("question");
+    const answerEl = document.getElementById("answer");
+    const feedbackEl = document.getElementById("feedback");
+    const scoreEl = document.getElementById("score");
+    const countEl = document.getElementById("count");
+    const progressEl = document.getElementById("progress");
+    const reviewEl = document.getElementById("review");
+    const resultTitle = document.getElementById("resultTitle");
+    const finalScore = document.getElementById("finalScore");
+
+    // Build subject buttons
+    function buildMenu() {
+      subjectsEl.innerHTML = "";
+      Object.keys(quizData).forEach((subj) => {
+        const btn = document.createElement("button");
+        btn.textContent = subj;
+        btn.onclick = () => startQuiz(subj);
+        subjectsEl.appendChild(btn);
+      });
+    }
+
+    function show(el) {
+      menu.style.display = "none";
+      quiz.style.display = "none";
+      result.style.display = "none";
+      el.style.display = "block";
+    }
+
+    function startQuiz(subj) {
+      subject = subj;
+      index = 0;
+      score = 0;
+      incorrect = [];
+      subjectTitle.textContent = "Subject: " + subject;
+      show(quiz);
+      loadQuestion();
+      answerEl.focus();
+    }
+
+    function loadQuestion() {
+      const total = quizData[subject].length;
+      if (index < total) {
+        const q = quizData[subject][index].question;
+        questionEl.textContent = `Q${index + 1}/${total}: ${q}`;
+        answerEl.value = "";
+        feedbackEl.textContent = "";
+        scoreEl.textContent = `Score: ${score}/${total}`;
+        countEl.textContent = `Progress: ${index}/${total}`;
+        progressEl.textContent = `${Math.round((index / total) * 100)}%`;
+      } else {
+        finishQuiz();
+      }
+    }
+
+    function checkAnswer() {
+      const total = quizData[subject].length;
+      const user = answerEl.value.trim();
+      const current = quizData[subject][index];
+      const correct = current.answer;
+
+      if (user.toLowerCase() === correct.toLowerCase()) {
+        feedbackEl.textContent = "✅ Correct!";
+        feedbackEl.style.color = "green";
+        score++;
+      } else {
+        feedbackEl.textContent = `❌ Wrong! Correct: ${correct}`;
+        feedbackEl.style.color = "red";
+        incorrect.push({
+          q: current.question,
+          your: user || "(blank)",
+          correct: correct
+        });
+      }
+      scoreEl.textContent = `Score: ${score}/${total}`;
+    }
+
+    function nextQuestion() {
+      index++;
+      loadQuestion();
+      answerEl.focus();
+    }
+
+    function showHint() {
+      const hint = quizData[subject][index].hint;
+      alert(hint ? hint : "No hint available for this question.");
+    }
+
+    function finishQuiz() {
+      show(result);
+      const total = quizData[subject].length;
+      resultTitle.textContent = `Quiz Results — ${subject}`;
+      finalScore.textContent = `Final Score: ${score}/${total}`;
+      reviewEl.innerHTML = "";
+      if (incorrect.length === 0) {
+        const p = document.createElement("p");
+        p.textContent = "All correct! 🎉";
+        reviewEl.appendChild(p);
+      } else {
+        const h = document.createElement("p");
+        h.textContent = "Review incorrect answers:";
+        reviewEl.appendChild(h);
+        incorrect.forEach((item) => {
+          const div = document.createElement("div");
+          div.className = "review-item";
+          div.innerHTML = `<strong>Q:</strong> ${item.q}<br><strong>Your:</strong> ${item.your}<br><strong>Correct:</strong> ${item.correct}`;
+          reviewEl.appendChild(div);
+        });
+      }
+    }
+
+    function restartSubject() {
+      startQuiz(subject);
+    }
+
+    // Wire up buttons
+    document.getElementById("submitBtn").onclick = checkAnswer;
+    document.getElementById("nextBtn").onclick = nextQuestion;
+    document.getElementById("hintBtn").onclick = showHint;
+    document.getElementById("backBtn").onclick = () => show(menu);
+    document.getElementById("restartBtn").onclick = restartSubject;
+    document.getElementById("backMenuBtn").onclick = () => show(menu);
+
+    // Init
+    buildMenu();
+    show(menu);
+  </script>
+</body>
+</html>
